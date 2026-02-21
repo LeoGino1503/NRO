@@ -1,118 +1,227 @@
-# NroPeo
+# 🚀 NRO Game Server
 
-## Chạy dự án
+Server game **NRO** viết bằng Java 8, kết nối MySQL khởi chạy bằng Docker.
+Client chạy trên Windows hoặc Linux (qua Wine).
 
-### Database bằng Docker (khuyến nghị)
-
-1. Cài [Docker Desktop](https://www.docker.com/products/docker-desktop/) (hoặc Docker + Docker Compose).
-2. Trong thư mục dự án chạy:
-   ```bash
-   docker compose up -d
-   ```
-3. **Đợi MySQL sẵn sàng** — lần đầu container import `solomon.sql` (có thể **2–5 phút**). Chỉ chạy server Java **sau khi** DB đã lên:
-   - Xem log: `docker compose logs -f mysql` → đợi thấy "ready for connections", không có ERROR.
-   - Kiểm tra: `docker exec nro-mysql mysql -uroot -pnro123 -e "SELECT 1"` chạy thành công.
-   - **Nếu báo lỗi "Table 'nro.part' doesn't exist"**: init có thể đã lỗi giữa chừng. Chạy `docker compose down -v` rồi `docker compose up -d` để tạo lại DB và xem log có ERROR không.
-4. Config DB trong `data/config/girlkundb.properties`: database **nro**, user **root**, pass **nro123**.
-
-### Chạy server Java
-
-- Chạy **sau khi** Docker DB đã sẵn sàng (xem bước 3 trên).
-- **Windows:** double-click `run.bat` hoặc:
-  ```bash
-  java -jar dist/Arriety.jar
-  ```
-- Cần JDK 8+ (đã thêm PATH hoặc dùng đường dẫn đầy đủ trong `run.bat`).
-
-*(Nếu dùng MySQL local thay vì Docker: sửa `data/config/girlkundb.properties` — `girlkun.database.name=nro`, `girlkun.database.pass=` — và đảm bảo MySQL đang chạy, đã tạo database và import SQL.)*
+Project dùng **Apache Ant** (NetBeans style) và **MySQL 5.7** làm database.
 
 ---
 
-## Getting started
+## 📦 Overview
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+* **Server:** Java 8
+* **Database:** MySQL 5.7
+* **Build tool:** Apache Ant
+* **Client:** Windows executable (Linux chạy qua Wine)
+* **Deployment:** Local development hoặc Docker
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+---
 
-## Add your files
+## ⚙️ Requirements
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
+| Software                         | Purpose                     | Notes                                  |
+| -------------------------------- | --------------------------- | -------------------------------------- |
+| **Java JDK 8**                   | Build & run server          | Project dùng `javac.source/target=1.8` |
+| **Apache Ant**                   | Build project               | Tạo `dist/Arriety.jar`                 |
+| **Docker + Docker Compose**      | MySQL cho dev (khuyến nghị) | Có thể dùng MySQL local                |
+| **MySQL 5.7**                    | Database                    | Nếu không dùng Docker                  |
+| **Wine 64-bit** (Linux optional) | Chạy client Windows         | Chỉ cần khi chạy client trên Linux     |
+| **lib/**                         | Runtime dependencies        | Phải chứa đầy đủ JAR                   |
+
+### Thư viện runtime (`lib/`)
 
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/LaTinh12722/nrogod.git
-git branch -M main
-git push -uf origin main
+GirlkunNetwork.jar
+girlkundb-1.0.0.jar
+apache-commons-lang.jar
+json_simple-1.1.jar
+lombok.jar
+okhttp-3.0.0.jar
+okio-1.6.0.jar
 ```
 
-## Integrate with your tools
+---
 
-- [ ] [Set up project integrations](https://gitlab.com/LaTinh12722/nrogod/-/settings/integrations)
+## 🔧 Install Dependencies
 
-## Collaborate with your team
+### 🐧 Linux (Ubuntu / Debian)
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Automatically merge when pipeline succeeds](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+```bash
+sudo apt install openjdk-8-jdk
+sudo apt install ant
+sudo apt install wine64   # Linux
+```
 
-## Test and Deploy
+### Docker
 
-Use the built-in continuous integration in GitLab.
+Cài Docker Engine + Docker Compose hoặc Docker Desktop.
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+### 🪟 Windows
 
-***
+* Cài JDK 8 (Eclipse Temurin hoặc Oracle JDK)
+* Set `JAVA_HOME` và `PATH`
+* Cài Apache Ant và thêm vào `PATH`
+* Cài Docker Desktop
 
-# Editing this README
+---
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thank you to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## 🗄️ Database Setup
 
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+### ⭐ Khuyến nghị: Docker
 
-## Name
-Choose a self-explaining name for your project.
+#### 1. Khởi chạy MySQL (Docker)
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+```bash
+docker compose up -d
+```
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+#### 2. Đợi database sẵn sàng (quan trọng)
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+Lần đầu container sẽ import `solomon.sql` (~2–5 phút).
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+Kiểm tra log:
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+```bash
+docker compose logs -f mysql
+```
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+Đợi dòng `ready for connections`. Hoặc test kết nối:
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+```bash
+docker exec nro-mysql mysql -uroot -pnro123 -e "SELECT 1"
+```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+#### 3. Cấu hình database
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+File `data/config/girlkundb.properties` (mặc định khi dùng Docker):
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+- `girlkun.database.name=nro`
+- `girlkun.database.user=root`
+- `girlkun.database.pass=nro123`
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+---
 
-## License
-For open source projects, say how it is licensed.
+### MySQL cài sẵn (không dùng Docker)
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+1. Cài MySQL 5.7.
+2. Tạo database `nro`, import `solomon.sql` và các script trong `docker/init/`.
+3. Sửa `data/config/girlkundb.properties` (host, port, user, pass) cho khớp MySQL của bạn.
+
+---
+
+## 🏗️ Build Project
+
+Tại thư mục gốc dự án:
+
+```bash
+ant jar
+```
+
+Kết quả: `dist/Arriety.jar`. Khi chạy server cần cả:
+
+```
+dist/Arriety.jar + lib/*
+```
+
+---
+
+## ▶️ Run Server
+
+
+### 🐧 Linux
+
+```bash
+./run.sh
+```
+
+Hoặc:
+
+```bash
+java -Djava.awt.headless=true -cp "dist/Arriety.jar:lib/*" com.girlkun.server.ServerManager
+```
+
+---
+
+### 🪟 Windows
+
+```cmd
+run.bat
+```
+
+Hoặc:
+
+```cmd
+java -cp "dist/Arriety.jar;lib/*" com.girlkun.server.ServerManager
+```
+
+⚠️ Windows dùng `;` trong classpath, Linux dùng `:`.
+
+---
+
+## 🎮 Chạy client (Linux)
+
+Client là file Windows `NROLOCAL.exe`. Trên Linux cần Wine 64-bit.
+
+### 1. Cài Wine
+
+```bash
+sudo apt install wine64
+```
+
+### 2. Chạy client
+
+```bash
+./run-client.sh
+```
+
+Script đã cấu hình:
+
+```
+WINEARCH=win64
+```
+
+Nếu gặp nhấp nháy → bật VSync hoặc virtual desktop (xem comment trong script).
+
+---
+
+## 📁 Cấu trúc thư mục
+
+```
+.
+├── dist/                # build output
+├── lib/                 # runtime dependencies
+├── data/config/         # database config
+├── docker/              # database init scripts
+├── nbproject/           # NetBeans build config
+├── run.sh
+├── run.bat
+└── docker-compose.yml
+```
+
+---
+
+## 🧠 Ghi chú cho dev
+
+### Hệ thống build
+
+- Project theo kiểu **NetBeans + Ant**.
+- Thư viện trong `lib/` không được gói vào JAR.
+- Runtime classpath:
+
+```
+dist/Arriety.jar + lib/*
+```
+
+---
+
+### Cấu hình database
+
+File `data/config/girlkundb.properties`: chỉnh `host`, `port`, `database` (`girlkun.database.name`), `user`, `password` (`girlkun.database.pass`) cho đúng môi trường.
+
+---
+
+## 📜 Lời cuối
+
+Source server NRO / Girlkun, phát triển trên nền Java + MySQL. Dự án có thể chứa code từ nhiều nguồn và cộng đồng; phần đóng góp cụ thể xem trong header từng file (copyright, author). Repository: [GitLab — nrogod](https://gitlab.com/LaTinh12722/nrogod). Thay mặc những dev tò mò **LeoGino** xin cảm ơn và đóng góp một tí để mang lại source có thể triển khai online. 
+
+---
