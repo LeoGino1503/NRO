@@ -2326,7 +2326,7 @@ CREATE TABLE `history_event` (
   `id` int(11) NOT NULL,
   `name` varchar(255) DEFAULT NULL,
   `point` int(11) DEFAULT 0,
-  `created` date DEFAULT current_timestamp()
+  `created` date DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -10977,10 +10977,10 @@ CREATE TABLE `player` (
   `pointPvp` int(255) DEFAULT 0,
   `info_phoban` longtext NOT NULL,
   `info_achievement` longtext NOT NULL,
-  `Thu_TrieuHoi` text NOT NULL DEFAULT '\'[-1]\'',
+  `Thu_TrieuHoi` text NOT NULL,
   `nhiemvu_chienthan` text NOT NULL,
   `NguHanhSonPoint` int(11) DEFAULT 0,
-  `data_card` text NOT NULL DEFAULT '[]',
+  `data_card` text NOT NULL,
   `vnd` int(11) NOT NULL DEFAULT 0,
   `dhieu` varchar(5) NOT NULL DEFAULT '[1,1]',
   `dhtime` varchar(100) NOT NULL DEFAULT '[0,0]',
@@ -11131,7 +11131,7 @@ CREATE TABLE `shop_ky_gui` (
   `gold` int(11) NOT NULL,
   `gem` int(11) NOT NULL,
   `quantity` int(11) NOT NULL,
-  `itemOption` text NOT NULL DEFAULT '[]',
+  `itemOption` text NOT NULL,
   `isUpTop` int(11) NOT NULL,
   `isBuy` int(11) NOT NULL,
   `Thoi_gian` bigint(20) NOT NULL
@@ -36683,7 +36683,7 @@ INSERT INTO `task_sub_template` (`task_main_id`, `NAME`, `max_count`, `notify`, 
 CREATE TABLE `token` (
   `token_id` bigint(20) NOT NULL,
   `CODE` varchar(50) NOT NULL,
-  `created` date DEFAULT curdate(),
+  `created` date DEFAULT NULL,
   `account_id` int(11) NOT NULL,
   `expiry` date DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

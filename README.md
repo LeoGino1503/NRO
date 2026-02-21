@@ -1,6 +1,32 @@
 # NroPeo
 
+## Chạy dự án
 
+### Database bằng Docker (khuyến nghị)
+
+1. Cài [Docker Desktop](https://www.docker.com/products/docker-desktop/) (hoặc Docker + Docker Compose).
+2. Trong thư mục dự án chạy:
+   ```bash
+   docker compose up -d
+   ```
+3. **Đợi MySQL sẵn sàng** — lần đầu container import `solomon.sql` (có thể **2–5 phút**). Chỉ chạy server Java **sau khi** DB đã lên:
+   - Xem log: `docker compose logs -f mysql` → đợi thấy "ready for connections", không có ERROR.
+   - Kiểm tra: `docker exec nro-mysql mysql -uroot -pnro123 -e "SELECT 1"` chạy thành công.
+   - **Nếu báo lỗi "Table 'nro.part' doesn't exist"**: init có thể đã lỗi giữa chừng. Chạy `docker compose down -v` rồi `docker compose up -d` để tạo lại DB và xem log có ERROR không.
+4. Config DB trong `data/config/girlkundb.properties`: database **nro**, user **root**, pass **nro123**.
+
+### Chạy server Java
+
+- Chạy **sau khi** Docker DB đã sẵn sàng (xem bước 3 trên).
+- **Windows:** double-click `run.bat` hoặc:
+  ```bash
+  java -jar dist/Arriety.jar
+  ```
+- Cần JDK 8+ (đã thêm PATH hoặc dùng đường dẫn đầy đủ trong `run.bat`).
+
+*(Nếu dùng MySQL local thay vì Docker: sửa `data/config/girlkundb.properties` — `girlkun.database.name=nro`, `girlkun.database.pass=` — và đảm bảo MySQL đang chạy, đã tạo database và import SQL.)*
+
+---
 
 ## Getting started
 

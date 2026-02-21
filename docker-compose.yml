@@ -1,0 +1,28 @@
+# MySQL 5.7 - tương thích driver JDBC cũ (Connector/J 5.x; MySQL 8 gây ClassCastException)
+# Chạy: docker compose up -d
+# Ứng dụng: localhost:3306, user root, pass nro123, database nro
+services:
+  mysql:
+    image: mysql:5.7
+    container_name: nro-mysql
+    restart: unless-stopped
+    command: ["--default-authentication-plugin=mysql_native_password", "--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--log-bin-trust-function-creators=1", "--explicit_defaults_for_timestamp=1"]
+    environment:
+      MYSQL_ROOT_PASSWORD: nro123
+      MYSQL_DATABASE: nro
+    ports:
+      - "3306:3306"
+    volumes:
+      - nro_mysql_data:/var/lib/mysql
+      - ./docker/init/00-prepare.sql:/docker-entrypoint-initdb.d/00-prepare.sql
+      - ./solomon.sql:/docker-entrypoint-initdb.d/01-solomon.sql
+      - ./docker/init/02-ensure-part.sql:/docker-entrypoint-initdb.d/02-ensure-part.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pnro123"]
+      start_period: 2m
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  nro_mysql_data:
