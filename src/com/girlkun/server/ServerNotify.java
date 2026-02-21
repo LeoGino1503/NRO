@@ -44,7 +44,7 @@ public class ServerNotify extends Thread {
                     sendThongBaoBenDuoi(notifies.remove(0));
                 }
                 if (Util.canDoWithTime(this.lastTimeGK, 12000)) {
-                    sendThongBaoBenDuoi("Chào mừng đến với Ngọc rồng Tabi!");
+                    sendThongBaoBenDuoi("Chào mừng đến với Ngọc rồng!");
                     this.lastTimeGK = System.currentTimeMillis();
                 }
             } catch (Exception ignored) {

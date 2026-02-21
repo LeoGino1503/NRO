@@ -31,8 +31,6 @@ import javax.imageio.ImageIO;
 
 import org.apache.commons.lang.ArrayUtils;
 
-import javax.xml.bind.DatatypeConverter;
-
 public class Util {
 
     private static final Random rand;
@@ -693,7 +691,11 @@ public class Util {
             MessageDigest md = MessageDigest.getInstance("MD5");
             md.update(pass.getBytes());
             byte[] digest = md.digest();
-            return DatatypeConverter.printHexBinary(digest).toUpperCase();
+            StringBuilder sb = new StringBuilder(digest.length * 2);
+            for (byte b : digest) {
+                sb.append(String.format("%02X", b));
+            }
+            return sb.toString();
         } catch (Exception e) {
             Logger.error("Lỗi mã hóa password");
         }

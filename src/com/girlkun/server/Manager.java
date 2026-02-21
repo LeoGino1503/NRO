@@ -679,7 +679,9 @@ public class Manager {
 
             //load reward lucky round
             File folder = new File("data/girlkun/data_lucky_round_reward");
-            for (File fileEntry : folder.listFiles()) {
+            File[] luckyRoundFiles = folder.listFiles();
+            if (luckyRoundFiles != null) {
+                for (File fileEntry : luckyRoundFiles) {
                 if (!fileEntry.isDirectory()) {
                     BufferedReader br = new BufferedReader(new FileReader(fileEntry));
                     String line = null;
@@ -710,10 +712,13 @@ public class Manager {
                     }
                 }
             }
+            }
             Logger.success("Load reward lucky round thành công (" + LUCKY_ROUND_REWARDS.size() + ")\n");
             //load reward mob
             folder = new File("data/girlkun/mob_reward");
-            for (File fileEntry : folder.listFiles()) {
+            File[] mobRewardFiles = folder.listFiles();
+            if (mobRewardFiles != null) {
+                for (File fileEntry : mobRewardFiles) {
                 if (!fileEntry.isDirectory()) {
                     DataInputStream dis = new DataInputStream(new FileInputStream(fileEntry));
                     int size = dis.readInt();
@@ -766,11 +771,14 @@ public class Manager {
 
                 }
             }
+            }
             Logger.success("Load reward mob thành công (" + MOB_REWARDS.size() + ")\n");
 
             //load notify
             folder = new File("data/girlkun/notify");
-            for (File fileEntry : folder.listFiles()) {
+            File[] notifyFiles = folder.listFiles();
+            if (notifyFiles != null) {
+                for (File fileEntry : notifyFiles) {
                 if (!fileEntry.isDirectory()) {
                     StringBuffer notify = new StringBuffer(fileEntry.getName().substring(0, fileEntry.getName().lastIndexOf("."))).append("<>");
                     BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(fileEntry), "UTF-8"));
@@ -780,6 +788,7 @@ public class Manager {
                     }
                     NOTIFY.add(notify.toString());
                 }
+            }
             }
             Logger.success("Load notify thành công (" + NOTIFY.size() + ")\n");
 

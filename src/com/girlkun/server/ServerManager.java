@@ -29,6 +29,8 @@ import com.girlkun.utils.Logger;
 import com.girlkun.utils.TimeUtil;
 import com.girlkun.utils.Util;
 
+import java.awt.HeadlessException;
+import java.io.File;
 import java.util.*;
 import java.util.logging.Level;
 import javax.swing.ImageIcon;
@@ -80,14 +82,22 @@ public class ServerManager {
         long delay = 500;
         delaylogin = System.currentTimeMillis();
         isRunning = true;
-        JFrame frame = new JFrame("Ngọc rồng Tabi");
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        ImageIcon icon = new ImageIcon("C:\\Users\\vt220\\Desktop\\CBRO Potara\\data\\girlkun\\icon\\icon.png");
-        frame.setIconImage(icon.getImage());
-        JPanel panel = new panel();
-        frame.add(panel);
-        frame.pack();
-        frame.setVisible(true);
+        try {
+            JFrame frame = new JFrame("Ngọc rồng");
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            File iconFile = new File("data/girlkun/icon/icon.png");
+            if (iconFile.exists()) {
+                ImageIcon icon = new ImageIcon(iconFile.getAbsolutePath());
+                frame.setIconImage(icon.getImage());
+            }
+            JPanel panel = new panel();
+            frame.add(panel);
+            frame.pack();
+            frame.setSize(1280, 720);
+            frame.setVisible(true);
+        } catch (HeadlessException e) {
+            Logger.log(Logger.CYAN, "No display (headless). Server console only.\n");
+        }
         activeCommandLine();
         activeGame();
         activeServerSocket();

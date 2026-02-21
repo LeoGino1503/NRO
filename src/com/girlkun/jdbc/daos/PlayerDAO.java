@@ -37,9 +37,9 @@ public class PlayerDAO {
         try {
             JSONArray dataArray = new JSONArray();
 
-            dataArray.add(2000000000); //vàng
-            dataArray.add(1000000000); //ngọc xanh
-            dataArray.add(5000); //hồng ngọc
+            dataArray.add(0); //vàng
+            dataArray.add(10); //ngọc xanh
+            dataArray.add(5); //hồng ngọc
             dataArray.add(0); //point
             dataArray.add(0); //event
 
@@ -53,8 +53,8 @@ public class PlayerDAO {
             dataArray.clear();
 
             dataArray.add(0); //giới hạn sức mạnh
-            dataArray.add(1500000); //sức mạnh
-            dataArray.add(500000); //tiềm năng
+            dataArray.add(0); //sức mạnh
+            dataArray.add(0); //tiềm năng
             dataArray.add(1000); //thể lực
             dataArray.add(1000); //thể lực đầy
             dataArray.add(gender == 0 ? 200 : 100); //hp gốc
