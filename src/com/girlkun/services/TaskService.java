@@ -4,6 +4,7 @@ import com.girlkun.consts.ConstMob;
 import com.girlkun.consts.ConstNpc;
 import com.girlkun.consts.ConstPlayer;
 import com.girlkun.models.player.Player;
+import com.girlkun.models.player.QuestBot;
 import com.girlkun.consts.ConstTask;
 import com.girlkun.models.boss.Boss;
 import com.girlkun.models.boss.BossID;
@@ -131,7 +132,7 @@ public class TaskService {
                         || doneTask(player, ConstTask.TASK_10_2)
                         || doneTask(player, ConstTask.TASK_11_3)
                         || doneTask(player, ConstTask.TASK_12_2)
-                        || doneTask(player, ConstTask.TASK_13_1)
+                        || reportClanTask(player)
                         || doneTask(player, ConstTask.TASK_14_3)
                         || doneTask(player, ConstTask.TASK_15_3)
                         || doneTask(player, ConstTask.TASK_16_3));
@@ -140,7 +141,7 @@ public class TaskService {
                         || doneTask(player, ConstTask.TASK_10_2)
                         || doneTask(player, ConstTask.TASK_11_3)
                         || doneTask(player, ConstTask.TASK_12_2)
-                        || doneTask(player, ConstTask.TASK_13_1)
+                        || reportClanTask(player)
                         || doneTask(player, ConstTask.TASK_14_3)
                         || doneTask(player, ConstTask.TASK_15_3)
                         || doneTask(player, ConstTask.TASK_16_3));
@@ -149,7 +150,7 @@ public class TaskService {
                         || doneTask(player, ConstTask.TASK_10_2)
                         || doneTask(player, ConstTask.TASK_11_3)
                         || doneTask(player, ConstTask.TASK_12_2)
-                        || doneTask(player, ConstTask.TASK_13_1)
+                        || reportClanTask(player)
                         || doneTask(player, ConstTask.TASK_14_3)
                         || doneTask(player, ConstTask.TASK_15_3)
                         || doneTask(player, ConstTask.TASK_16_3));
@@ -162,7 +163,7 @@ public class TaskService {
                         || doneTask(player, ConstTask.TASK_2_1)
                         || doneTask(player, ConstTask.TASK_3_2)
                         || doneTask(player, ConstTask.TASK_4_1)
-                        || doneTask(player, ConstTask.TASK_5_3)
+                        || checkDoneTaskPowerReport(player)
                         || doneTask(player, ConstTask.TASK_8_2)
                         || doneTask(player, ConstTask.TASK_12_1));
             case ConstNpc.DR_DRIEF:
@@ -199,9 +200,23 @@ public class TaskService {
 
     //kiểm tra hoàn thành nhiệm vụ gia nhập bang hội
     public void checkDoneTaskJoinClan(Player player) {
-        if (player.isPl()) {
+        TaskMain task = player.playerTask.taskMain;
+        if (player.isPl() && task != null && task.id == 13 && task.subTasks.size() == 2
+                && player.clan != null && player.clan.getMembers().size() >= 2) {
             doneTask(player, ConstTask.TASK_13_0);
         }
+    }
+
+    private boolean reportClanTask(Player player) {
+        TaskMain task = player.playerTask.taskMain;
+        if (task == null || task.id != 13) {
+            return false;
+        }
+        if (task.subTasks.size() == 1) {
+            return doneTask(player, ConstTask.TASK_13_0);
+        }
+        checkDoneTaskJoinClan(player);
+        return doneTask(player, ConstTask.TASK_13_1);
     }
 
     //kiểm tra hoàn thành nhiệm vụ lấy item từ rương
@@ -211,17 +226,40 @@ public class TaskService {
         }
     }
 
+    private boolean hasTwoStepPowerTask(Player player) {
+        TaskMain task = player.playerTask.taskMain;
+        return task != null && task.id == 5 && task.subTasks.size() == 2;
+    }
+
+    private boolean checkDoneTaskPowerReport(Player player) {
+        int reportTask = hasTwoStepPowerTask(player) ? ConstTask.TASK_5_1 : ConstTask.TASK_5_3;
+        if (!doneTask(player, reportTask)) {
+            return false;
+        }
+        npcSay(player, ConstTask.NPC_NHA,
+                "Con bây giờ là người khỏe nhất vùng này rồi. Con có thể tới trạm tàu vũ trụ "
+                + "gặp %7, cậu ấy có thể đưa con tới bất cứ nơi nào\n"
+                + "Con hãy tới chào hỏi cậu đi");
+        return true;
+    }
+
     //kiểm tra hoàn thành nhiệm vụ sức mạnh
     public void checkDoneTaskPower(Player player, long power) {
         if (player.isPl()) {
-            if (power >= 20000) {
-                doneTask(player, ConstTask.TASK_5_0);
-            }
-            if (power >= 35000) {
-                doneTask(player, ConstTask.TASK_5_1);
-            }
-            if (power >= 60000) {
-                doneTask(player, ConstTask.TASK_5_2);
+            if (hasTwoStepPowerTask(player)) {
+                if (power >= 60000) {
+                    doneTask(player, ConstTask.TASK_5_0);
+                }
+            } else {
+                if (power >= 20000) {
+                    doneTask(player, ConstTask.TASK_5_0);
+                }
+                if (power >= 35000) {
+                    doneTask(player, ConstTask.TASK_5_1);
+                }
+                if (power >= 60000) {
+                    doneTask(player, ConstTask.TASK_5_2);
+                }
             }
             if (power >= 200000) {
                 doneTask(player, ConstTask.TASK_10_0);
@@ -343,20 +381,34 @@ public class TaskService {
         }
     }
 
+    public boolean checkDoneTask11Friend(Player player, Player friend) {
+        if (!player.isPl() || friend.clan != null) {
+            return false;
+        }
+        switch (friend.gender) {
+            case ConstPlayer.TRAI_DAT:
+                return doneTask(player, ConstTask.TASK_11_0);
+            case ConstPlayer.NAMEC:
+                return doneTask(player, ConstTask.TASK_11_1);
+            case ConstPlayer.XAYDA:
+                return doneTask(player, ConstTask.TASK_11_2);
+            default:
+                return false;
+        }
+    }
+
     //kiểm tra hoàn thành nhiệm vụ kết bạn
     public void checkDoneTaskMakeFriend(Player player, Player friend) {
+        checkDoneTask11Friend(player, friend);
         if (player.isPl()) {
             switch (friend.gender) {
                 case ConstPlayer.TRAI_DAT:
-                    doneTask(player, ConstTask.TASK_11_0);
-                     doneTask(player, ConstTask.TASK_27_0);
+                    doneTask(player, ConstTask.TASK_27_0);
                     break;
                 case ConstPlayer.NAMEC:
-                    doneTask(player, ConstTask.TASK_11_1);
                     doneTask(player, ConstTask.TASK_27_1);
                     break;
                 case ConstPlayer.XAYDA:
-                    doneTask(player, ConstTask.TASK_11_2);
                     doneTask(player, ConstTask.TASK_27_2);
                     break;
             }
@@ -659,8 +711,7 @@ public class TaskService {
 
     //xong nhiệm vụ nào đó
     private boolean doneTask(Player player, int idTaskCustom) {
-        if (TaskService.gI().isCurrentTask(player, idTaskCustom)) {
-            this.addDoneSubTask(player, 1);
+        if (advanceCurrentTask(player, idTaskCustom)) {
             switch (idTaskCustom) {
                 case ConstTask.TASK_0_0:
                     NpcService.gI().createTutorial(player, -1, transformName(player, "Làm tốt lắm..\n"
@@ -765,12 +816,6 @@ public class TaskService {
                     break;
                 case ConstTask.TASK_5_2:
                     break;
-                case ConstTask.TASK_5_3:
-                    npcSay(player, ConstTask.NPC_NHA,
-                            "Con bây giờ là người khỏe nhất vùng này rồi. Con có thể tới trạm tàu vũ trụ "
-                            + "gặp %7, cậu ấy có thể đưa con tới bất cứ nơi nào\n"
-                            + "Con hãy tới chào hỏi cậu đi");
-                    break;
                 //--------------------------------------------------------------
                 case ConstTask.TASK_6_0:
                     break;
@@ -867,12 +912,14 @@ public class TaskService {
                 case ConstTask.TASK_12_2:
                     npcSay(player, ConstTask.NPC_QUY_LAO,
                             "Cuối cùng lão ấy cũng đồng ý rồi à? Tốt lắm\n"
-                            + "Bây giờ con hãy cùng những người bạn con vừa kết bạn tạo thành 1 bang hội đi nhé\n"
-                            + "Khi nào đủ 5 thành viên bang hãy tới đây ta sẽ giao nhiệm vụ cho tất cả các con");
+                            + player.playerTask.taskMain.subTasks.get(0).name);
                     break;
                 //--------------------------------------------------------------
                 case ConstTask.TASK_13_0:
-                    break;
+                    if (player.playerTask.taskMain.id == 13) {
+                        break;
+                    }
+                    // The one-step template finishes at index 0.
                 case ConstTask.TASK_13_1:
                     npcSay(player, ConstTask.NPC_QUY_LAO,
                             "Tốt lắm, con đã có những người đồng đội kề vai sát cánh rồi\n"
@@ -1216,18 +1263,36 @@ public class TaskService {
     }
 
     // vd: pem đc 1 mộc nhân -> +1 mộc nhân vào nv hiện tại
-    private void addDoneSubTask(Player player, int numDone) {
-        player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index).count += numDone;
-        if (player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index).count
-                >= player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index).maxCount) {
-            player.playerTask.taskMain.index++;
-            if (player.playerTask.taskMain.index >= player.playerTask.taskMain.subTasks.size()) {
-                this.sendNextTaskMain(player);
-            } else {
-                this.sendNextSubTask(player);
+    private boolean advanceCurrentTask(Player player, int idTaskCustom) {
+        synchronized (player) {
+            if (!isCurrentTask(player, idTaskCustom)) {
+                return false;
             }
+            addDoneSubTask(player, 1);
+            return true;
+        }
+    }
+
+    private void addDoneSubTask(Player player, int numDone) {
+        TaskMain task = player.playerTask.taskMain;
+        SubTaskMain subTask = task.subTasks.get(task.index);
+        subTask.count += numDone;
+        if (subTask.count < subTask.maxCount) {
+            sendUpdateCountSubTask(player);
+            return;
+        }
+
+        boolean lastStep = task.index == task.subTasks.size() - 1;
+        if (!lastStep) {
+            task.index++;
+        }
+        if (player instanceof QuestBot) {
+            ((QuestBot) player).gainTraining(100);
+        }
+        if (lastStep) {
+            sendNextTaskMain(player);
         } else {
-            this.sendUpdateCountSubTask(player);
+            sendNextSubTask(player);
         }
     }
 
@@ -1341,7 +1406,8 @@ public class TaskService {
     }
 
     private boolean isCurrentTask(Player player, int idTaskCustom) {
-        return idTaskCustom == (player.playerTask.taskMain.id << 10) + player.playerTask.taskMain.index << 1;
+        return player.playerTask.taskMain != null
+                && idTaskCustom == (player.playerTask.taskMain.id << 10) + player.playerTask.taskMain.index << 1;
     }
 
     public int getIdTask(Player player) {
@@ -1538,4 +1604,4 @@ public class TaskService {
         }
     }
 }
-    
+

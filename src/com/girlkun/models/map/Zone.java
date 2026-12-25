@@ -8,11 +8,15 @@ import com.girlkun.models.item.Item;
 import com.girlkun.models.mob.Mob;
 import com.girlkun.models.npc.Npc;
 import com.girlkun.models.npc.NpcManager;
+import com.girlkun.server.Manager;
 //import com.girlkun.models.npc.specialnpc.MabuEgg;
 //import com.girlkun.models.npc.specialnpc.Timedua;
 //import com.girlkun.models.player.Inventory;
 import com.girlkun.models.player.Pet;
 import com.girlkun.models.player.Player;
+import com.girlkun.models.player.QuestBot;
+import com.girlkun.jdbc.daos.QuestBotDAO;
+import java.util.concurrent.CopyOnWriteArrayList;
 import com.girlkun.models.player.Referee;
 import com.girlkun.models.player.Referee1;
 import com.girlkun.models.player.TestDame;
@@ -50,6 +54,7 @@ public class Zone {
     public int maxPlayer;
 
     private final List<Player> humanoids; //player, boss, pet
+    private final List<QuestBot> questBots = new CopyOnWriteArrayList<>();
     public final List<Player> notBosses; //player, pet
     public final List<Player> players; //player
     private final List<Player> bosses; //boss
@@ -108,6 +113,119 @@ public class Zone {
         udMob();
         udPlayer();
         udItem();
+        if (!players.isEmpty() && questBots.size() < 4) {
+            fillLocalCompanions(true);
+        }
+        for (QuestBot bot : questBots) {
+            bot.updateInZone(this);
+        }
+    }
+
+    public void addQuestBot(QuestBot bot) {
+        addQuestBot(bot, true);
+    }
+
+    private synchronized void fillLocalCompanions(boolean announce) {
+        if (!QuestBot.isPublicMap(map)) {
+            return;
+        }
+        for (int index = 0; index < 4 && questBots.size() < 4; index++) {
+            final int race = index % 3;
+            int companionId = QuestBot.spawnId(this, index + 5);
+            if (index < 3 && questBots.stream().anyMatch(bot -> bot.gender == race)
+                    && questBots.size() + (3 - index) > 4) {
+                continue;
+            }
+            if (QuestBot.findById(companionId) == null) {
+                addQuestBot(QuestBot.createLocalCompanion(this, index), announce);
+            }
+        }
+    }
+
+    private synchronized void addQuestBot(QuestBot bot, boolean announce) {
+        if (questBots.contains(bot)) {
+            return;
+        }
+        bot.chooseCostume(questBots);
+        bot.register();
+        questBots.add(bot);
+        if (announce) {
+            load_Me_To_Another(bot);
+            load_Me_To_Another(bot.pet);
+        }
+    }
+
+    public void removeQuestBot(QuestBot bot) {
+        questBots.remove(bot);
+    }
+
+    public ItemMap findQuestBotLoot(QuestBot bot) {
+        boolean hasSpace = InventoryServiceNew.gI().getCountEmptyBag(bot) > 0;
+        for (ItemMap item : items.toArray(new ItemMap[0])) {
+            if (item != null && item.playerId == bot.id && !item.isBlackBall && !item.isNamecBall
+                    && item.itemTemplate.type != 22
+                    && (hasSpace || item.itemTemplate.type == 9 || item.itemTemplate.type == 10
+                    || item.itemTemplate.type == 34)) {
+                return item;
+            }
+        }
+        return null;
+    }
+
+    public QuestBot findDuelOpponent(QuestBot challenger) {
+        QuestBot closest = null;
+        int distance = Integer.MAX_VALUE;
+        for (QuestBot bot : questBots) {
+            int gap = Math.abs(bot.location.x - challenger.location.x);
+            if (bot != challenger && !bot.isDie() && gap < distance) {
+                closest = bot;
+                distance = gap;
+            }
+        }
+        return closest;
+    }
+
+    public int questBotCount() {
+        return questBots.size();
+    }
+
+    public void spawnStarterCompanions() {
+        String[] names;
+        switch (map.mapId) {
+            case 0:
+                names = new String[]{"Mây", "Bắp", "Gạo", "Sương"};
+                break;
+            case 7:
+                names = new String[]{"Mầm", "Đậu", "Trúc", "Sen"};
+                break;
+            case 14:
+                names = new String[]{"Nắng", "Sỏi", "Gió", "Tro"};
+                break;
+            default:
+                return;
+        }
+        for (int index = 0; index < names.length; index++) {
+            Zone origin = this;
+            long highestPower = -1;
+            for (Map candidate : Manager.MAPS) {
+                if (candidate.mapId != map.mapId && candidate.mapId != map.mapId + 1) {
+                    continue;
+                }
+                for (Zone spawn : candidate.zones) {
+                    int id = QuestBot.spawnId(spawn, index + 1);
+                    org.json.simple.JSONObject state = QuestBotDAO.gI().stateFor(id);
+                    if (state != null && state.get("power") instanceof Number) {
+                        long power = ((Number) state.get("power")).longValue();
+                        if (power > highestPower) {
+                            highestPower = power;
+                            origin = spawn;
+                        }
+                    }
+                }
+            }
+            QuestBot bot = QuestBot.createStarterCompanion(origin, names[index], index, names.length);
+            bot.zone.addQuestBot(bot, false);
+        }
     }
 
     public Zone(Map map, int zoneId, int maxPlayer) {
@@ -455,6 +573,13 @@ public class Zone {
 
     public void load_Another_To_Me(Player player) { //load những player trong map và gửi cho player vào map
         try {
+            if (player.isPl() && player.getSession() != null && questBots.size() < 4) {
+                fillLocalCompanions(false);
+            }
+            for (QuestBot bot : questBots) {
+                infoPlayer(player, bot);
+                infoPlayer(player, bot.pet);
+            }
             if (MapService.gI().isMapOffline(this.map.mapId)) {
                 for (Player pl : this.humanoids) {
                     if (pl.id == -player.id || (pl instanceof TestDame)) {
@@ -555,6 +680,9 @@ public class Zone {
 //            Logger.logException(MapService.class, e);
         }
         Service.getInstance().sendFlagPlayerToMe(plReceive, plInfo);
+        if (plInfo instanceof QuestBot) {
+            return;
+        }
 //        Service.gI().sendFlagPlayerToMe(plInfo, plReceive);
         if (!plInfo.isBoss && !plInfo.isPet &&!plInfo.isNewPet &&!plInfo.isTrieuhoipet && !(plInfo instanceof BossDHVT) && !(plInfo instanceof Referee) & !(plInfo instanceof Referee1) & !(plInfo instanceof TestDame)) {
             Service.getInstance().sendPetFollowToMe(plReceive, plInfo);

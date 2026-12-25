@@ -18,10 +18,10 @@ import com.girlkun.services.NgocRongNamecService;
 import com.girlkun.utils.Logger;
 
 import java.sql.Timestamp;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 import com.girlkun.models.matches.pvp.DaiHoiVoThuat;
 import com.girlkun.models.matches.pvp.DaiHoiVoThuatService;
 import com.girlkun.models.player.TimeReset;
@@ -32,12 +32,13 @@ import com.girlkun.services.func.GoiRongXuong;
 
 public class Client implements Runnable {
 
+    private static final long PLAYER_SAVE_INTERVAL_MS = 30_000;
     private static Client i;
 
     private final Map<Long, Player> players_id = new HashMap<Long, Player>();
     private final Map<Integer, Player> players_userId = new HashMap<Integer, Player>();
     private final Map<String, Player> players_name = new HashMap<String, Player>();
-    private final List<Player> players = new ArrayList<>();
+    private final List<Player> players = new CopyOnWriteArrayList<>();
 
     private boolean running = true;
 
@@ -73,9 +74,21 @@ public class Client implements Runnable {
     }
 
     private void remove(MySession session) {
-        if (session.player != null) {
-            this.remove(session.player);
-            session.player.dispose();
+        Player player = session.player;
+        if (player != null) {
+            synchronized (player) {
+                if (session.player == player) {
+                    try {
+                        this.remove(player);
+                    } catch (Exception e) {
+                        Logger.logException(Client.class, e, "Lỗi dọn phiên của " + player.name);
+                    } finally {
+                        PlayerDAO.updatePlayer(player);
+                        session.player = null;
+                        player.dispose();
+                    }
+                }
+            }
         }
         if (session.joinedGame) {
             session.joinedGame = false;
@@ -97,8 +110,8 @@ public class Client implements Runnable {
             DaiHoiVoThuatService.gI(DaiHoiVoThuat.gI().getDaiHoiNow()).removePlayerWait(player);  
             DaiHoiVoThuatService.gI(DaiHoiVoThuat.gI().getDaiHoiNow()).removePlayer(player); 
             player.beforeDispose = true;
-            player.mapIdBeforeLogout = player.zone.map.mapId;
-            if(player.idNRNM != -1){
+            player.mapIdBeforeLogout = player.zone != null ? player.zone.map.mapId : player.gender + 21;
+            if(player.zone != null && player.idNRNM != -1){
                 ItemMap itemMap = new ItemMap(player.zone, player.idNRNM, 1, player.location.x, player.location.y, -1);
                 Service.getInstance().dropItemMap(player.zone, itemMap);
                 NgocRongNamecService.gI().pNrNamec[player.idNRNM - 353] = "";
@@ -150,7 +163,16 @@ public class Client implements Runnable {
                 ChangeMapService.gI().exitMap(player.TrieuHoipet);
             }
         }
-        PlayerDAO.updatePlayer(player);
+    }
+
+    private void saveOnlinePlayers() {
+        for (Player player : players) {
+            synchronized (player) {
+                if (!player.beforeDispose && player.zone != null) {
+                    PlayerDAO.updatePlayer(player);
+                }
+            }
+        }
     }
 
     public void kickSession(MySession session) {
@@ -213,9 +235,14 @@ public class Client implements Runnable {
 
     @Override
     public void run() {
+        long nextSave = System.currentTimeMillis() + PLAYER_SAVE_INTERVAL_MS;
         while (ServerManager.isRunning) {
             try {
                 long st = System.currentTimeMillis();
+                if (st >= nextSave) {
+                    nextSave = st + PLAYER_SAVE_INTERVAL_MS;
+                    saveOnlinePlayers();
+                }
                 update();
                 if ((st > TIME_RESET && st < CLOSE_RESET)) {
                     GirlkunDB.executeUpdate("UPDATE player SET Tai_xiu = JSON_REPLACE(JSON_REPLACE(JSON_REPLACE(Tai_xiu, '$[0]', 0), '$[4]', 0), '$[5]', 0)");

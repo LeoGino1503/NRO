@@ -3,18 +3,9 @@ package com.girlkun.models.map.doanhtrai;
 import com.girlkun.models.boss.Boss;
 import com.girlkun.models.boss.BossID;
 import com.girlkun.models.boss.BossManager;
-import com.girlkun.models.boss.BossStatus;
-import com.girlkun.models.boss.list_boss.doanh_trai.NinjaTim;
-import com.girlkun.models.boss.list_boss.doanh_trai.RobotVeSi;
-import com.girlkun.models.boss.list_boss.doanh_trai.TrungUyThep;
-import com.girlkun.models.boss.list_boss.doanh_trai.TrungUyTrang;
-import com.girlkun.models.boss.list_boss.doanh_trai.TrungUyXanhLo;
-import com.girlkun.models.clan.Clan;
 import com.girlkun.models.map.Zone;
 import com.girlkun.models.mob.Mob;
 import com.girlkun.models.player.Player;
-import com.girlkun.services.ItemTimeService;
-import com.girlkun.services.func.ChangeMapService;
 import com.girlkun.utils.Util;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -45,7 +36,6 @@ public class DoanhTrai {
 
     private int id;
     private List<Zone> zones;
-    private Clan clan;
     public boolean isOpened;
 
     private long lastTimeOpen;
@@ -69,32 +59,20 @@ public class DoanhTrai {
         return null;
     }
 
-    public void openDoanhTrai(Player player) {
-        this.lastTimeOpen = System.currentTimeMillis();
-        this.clan = player.clan;
-        player.clan.doanhTrai = this;
-        player.clan.doanhTrai_playerOpen = player.name;
-        player.clan.doanhTrai_lastTimeOpen = this.lastTimeOpen;
-        player.clan.timeOpenDoanhTrai = this.lastTimeOpen;
-        //Khởi tạo quái, boss
-        this.init();
-        //Đưa thành viên vào doanh trại
-        for (Player pl : player.clan.membersInGame) {
-            if (pl == null || pl.zone == null || !player.zone.equals(pl.zone)) {
-                continue;
+    public void preparePublicRun(Player player) {
+        if (lastTimeOpen != 0) {
+            for (Zone zone : zones) {
+                if (!zone.getPlayers().isEmpty()) {
+                    return;
+                }
             }
-            ChangeMapService.gI().changeMapInYard(pl, 53, -1, 60);
-            ItemTimeService.gI().sendTextDoanhTrai(pl);
+            dispose();
         }
+        lastTimeOpen = System.currentTimeMillis();
+        init(Math.max(1, (long) player.nPoint.dame), Math.max(1, (long) player.nPoint.hpMax));
     }
 
-    private void init() {
-        long totalDame = 0;
-        long totalHp = 0;
-        for (Player pl : this.clan.membersInGame) {
-            totalDame += pl.nPoint.dame;
-            totalHp += pl.nPoint.hpMax;
-        }
+    private void init(long totalDame, long totalHp) {
         //Hồi sinh quái
         for (Zone zone : this.zones) {
             for (Mob mob : zone.mobs) {
@@ -105,16 +83,10 @@ public class DoanhTrai {
         }
 
         try {
-            long totalDame1 = 0;
-            long totalHp1 = 0;
-            for (Player play : this.clan.membersInGame) {
-                totalDame1 += play.nPoint.dame;
-                totalHp1 += play.nPoint.hpMax;
-            }
-            long dame = (totalHp1 / 20) * 5;
-            long hp = (totalDame1 * 4) * 5;
+            long dame = Math.max(1, totalHp / 4);
+            long hp = totalDame * 20;
             for (int i = 0; i < 8; i++) {
-                bossDoanhTrai.add(BossManager.gI().createBossDoanhTrai(this.clan.doanhTrai.getMapById(getIdMap(BossID.TRUNG_UY_TRANG - i)), BossID.TRUNG_UY_TRANG - i, (long) dame, (long) hp));
+                bossDoanhTrai.add(BossManager.gI().createBossDoanhTrai(getMapById(getIdMap(BossID.TRUNG_UY_TRANG - i)), BossID.TRUNG_UY_TRANG - i, (long) dame, (long) hp));
             }
         } catch (Exception e) {
             System.out.println("   Loi tao Boss Doanh Trai");
@@ -149,7 +121,6 @@ public class DoanhTrai {
                 b = null;
             }
         }
-        this.clan = null;
         this.bossDoanhTrai.clear();
 //        currentIndexMap = -1;
     }

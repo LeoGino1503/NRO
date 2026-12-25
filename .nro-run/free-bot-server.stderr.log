@@ -1,0 +1,8 @@
+0 [main] INFO com.girlkun.database.GirlkunDB - Load file properites thành công!
+12 [main] WARN com.zaxxer.hikari.HikariConfig - HikariPool-1 - idleTimeout is close to or more than maxLifetime, disabling it.
+15 [main] INFO com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Starting...
+190 [main] INFO com.zaxxer.hikari.HikariDataSource - HikariPool-1 - Start completed.
+Exception in thread "Active line" java.util.NoSuchElementException: No line found
+	at java.base/java.util.Scanner.nextLine(Scanner.java:1651)
+	at com.girlkun.server.ServerManager.lambda$activeCommandLine$3(ServerManager.java:233)
+	at java.base/java.lang.Thread.run(Thread.java:840)

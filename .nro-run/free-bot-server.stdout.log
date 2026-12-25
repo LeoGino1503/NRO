@@ -1,0 +1,90 @@
+[0;32mLoad part thành công (2033)
+[0m[0;32mLoad clan thành công (4), clan next id: 5
+[0m[0;32mLoad DHVT thành công (1), clan next id: 5
+[0m[0;32mLoad skill thành công (3)
+[0m[0;32mLoad head avatar thành công (365)
+[0m[0;32mLoad flag bag thành công (133)
+[0m[0;32mLoad intrinsic thành công (27)
+[0m[0;32mLoad task thành công (33)
+[0m[0;32mLoad achievement done (16)[0m[0;32mLoad side task thành công (59)
+[0m[0;32mLoad map item template thành công (2046)
+[0m[0;32mLoad map item option template thành công (210)
+[0m[0;32mLoad shop thành công (22)
+[0m[0;32mLoad reward lucky round thành công (54)
+[0m[0;32mLoad reward mob thành công (32)
+[0m[0;32mLoad notify thành công (0)
+[0m[0;32mLoad caption thành công (22)
+[0m[0;32mLoad images by name thành công (79)
+[0m[0;32mLoad mob template thành công (96)
+[0m[0;32mThông báo tải dữ liệu item ký gửi [0]!
+[0m[0;32mLoad npc template thành công (103)
+[0m[0;32mLoad map template thành công (163)
+[0m[0;32mLoad radar template thành công (19)
+[0m[0;32mLoad top sm thành công (0)
+[0m[0;32mLoad top nv thành công (0)
+[0m[0;32mLoad top săn boss thành công (0)
+[0m[0;32mLoad top pvp thành công (0)
+[0m[0;32mLoad top NHS thành công (0)
+[0m[0;32mLoad top KhiGas thành công (0)
+[0m[0;32mLoad top Sự kiện thành công (0)
+[0m[0;32mLoad top Siêu hạng thành công (0)
+[0m[0;32mLoad top Sức đánh thành công (0)
+[0m[0;32mLoad top HP thành công (0)
+[0m[0;32mLoad top Nạp thành công (0)
+[0m[0;35mTổng thời gian load database: 1281(ms)
+[0m[0;32mInit map thành công!
+[0m[0;35mStart server......... Current thread: 169
+[0mServer Girlkun đang chạy tại port 14445
+[1;95m░░░░░░░░░░░░▄▄
+░░░░░░░░░░░█░░█
+░░░░░░░░░░░█░░█
+░░░░░░░░░░█░░░█
+░░░░░░░░░█░░░░█
+███████▄▄█░░░░░██████▄
+▓▓▓▓▓▓█░░░░░░░░░░░░░░█
+▓▓▓▓▓▓█░░░░░░░░░░░░░░█
+▓▓▓▓▓▓█░░░░░░░░░░░░░░█
+▓▓▓▓▓▓█░░░░░░░░░░░░░░█
+▓▓▓▓▓▓█░░░░░░░░░░░░░░█
+▓▓▓▓▓▓█████░░░░░░░░░█
+██████▀░░░░▀▀██████▀[0mNgọc Rồng Namek 1 Sao[32-6]
+Ngọc Rồng Namek 2 Sao[10-11]
+Ngọc Rồng Namek 3 Sao[11-0]
+Ngọc Rồng Namek 4 Sao[12-0]
+Ngọc Rồng Namek 5 Sao[8-7]
+Ngọc Rồng Namek 6 Sao[13-6]
+Ngọc Rồng Namek 7 Sao[9-6]
+BOSS  Số 4 Guldo  :  Hang khỉ đen khu vực 14(83)
+BOSS  Broly  :  Rừng Bamboo khu vực 8(27)
+BOSS  Broly  :  Thành phố Vegeta khu vực 3(19)
+BOSS  Broly  :  Nam Guru khu vực 4(33)
+BOSS  Số 16 King Kong  :  Thành phố phía bắc khu vực 19(97)
+BOSS  Số 17 Pic  :  Thành phố phía bắc khu vực 19(97)
+BOSS  Số 18 Poc  :  Thành phố phía bắc khu vực 19(97)
+BOSS  Xên bọ hung  :  Thị trấn Ginder khu vực 5(100)
+BOSS  Xên Hoàn Thiện  :  Võ đài Xên bọ hung khu vực 17(103)
+BOSS  Xên con  :  Võ đài Xên bọ hung khu vực 14(103)
+BOSS  Người Máy Doraemon  :  Rừng Bamboo khu vực 11(27)
+BOSS  Black Goku  :  Đảo Balê khu vực 3(94)
+BOSS  Super Black Goku Rose  :  Dòng sông băng khu vực 19(108)
+BOSS  Baby Vegeta  :  Dòng sông băng khu vực 19(108)
+BOSS  Black Goku  :  Thị trấn Ginder khu vực 18(100)
+BOSS  Kuku  :  Núi Appule khu vực 8(70)
+BOSS  Mập Đầu Đinh  :  Căn cứ Raspberry khu vực 2(71)
+BOSS  Rambo  :  Thung lũng Raspberry khu vực 0(72)
+BOSS  Fide đại ca 1  :  Núi khỉ vàng khu vực 20(80)
+BOSS  Dr.Kôrê  :  Đảo Balê khu vực 9(94)
+BOSS  Android 14  :  Sân sau siêu thị khu vực 24(104)
+BOSS  Gojo VIP  :  Sân sau siêu thị khu vực 6(104)
+BOSS  SP Broly Huyền Thoại  :  Chiến trường khu vực 14(169)
+BOSS  Cooler  :  Dòng sông băng khu vực 25(108)
+BOSS  Baby Vegeta  :  Cao nguyên khu vực 6(96)
+BOSS  Super Zamasu White  :  Chiến trường khu vực 1(169)
+BOSS  Hearts Gold  :  Khu BOSS VIP khu vực 14(143)
+BOSS  Super Gohan  :  Chiến trường khu vực 7(169)
+BOSS  Khỉ Đột Chaien  :  Rừng Bamboo khu vực 11(27)
+BOSS  Mõm Nhọn Suneo  :  Rừng Bamboo khu vực 11(27)
+BOSS  Chú Bé Đần Nobita  :  Rừng Bamboo khu vực 11(27)
+BOSS  Cô Bé Shizuka  :  Rừng Bamboo khu vực 11(27)
+BOSS  Android 19  :  Đảo Balê khu vực 9(94)
+BOSS  Android 15  :  Sân sau siêu thị khu vực 24(104)

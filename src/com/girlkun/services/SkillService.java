@@ -750,8 +750,7 @@ public class SkillService {
             player.effectSkin.lastTimeAttack = System.currentTimeMillis();
         }
         } catch (Exception e) {
-            e.getStackTrace();
-            System.err.println("  Loi Skillattack");
+            Logger.logException(SkillService.class, e);
         }
     }
 
@@ -1015,6 +1014,15 @@ public class SkillService {
         int mpHoi = Util.DoubleGioihan(dame * tiLeHutMp / 100);
         if (hpHoi > 0 || mpHoi > 0) {
             PlayerService.gI().hoiPhuc(player, hpHoi, mpHoi);
+        }
+    }
+
+    public void attackBetweenBots(com.girlkun.models.player.QuestBot attacker,
+            com.girlkun.models.player.QuestBot target) {
+        if (attacker != target && attacker.zone != null && attacker.zone == target.zone
+                && !attacker.isDie() && !target.isDie() && !attacker.effectSkill.isHaveEffectSkill()
+                && canUseSkillWithMana(attacker) && canUseSkillWithCooldown(attacker)) {
+            useSkillAttack(attacker, target, null);
         }
     }
 
@@ -1405,7 +1413,7 @@ public class SkillService {
         return false;
     }
 
-    private void sendPlayerAttackMob(Player plAtt, Mob mob) {
+    public void sendPlayerAttackMob(Player plAtt, Mob mob) {
         Message msg;
         try {
             msg = new Message(54);

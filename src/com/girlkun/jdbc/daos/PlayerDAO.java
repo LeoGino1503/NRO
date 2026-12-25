@@ -379,8 +379,8 @@ public class PlayerDAO {
                 String inventory = dataArray.toJSONString();
                 dataArray.clear();
 
-                int mapId = -1;
-                mapId = player.mapIdBeforeLogout;
+                com.girlkun.models.map.Zone currentZone = player.zone;
+                int mapId = currentZone != null ? currentZone.map.mapId : player.mapIdBeforeLogout;
                 int x = player.location.x;
                 int y = player.location.y;
                 int hp = Util.DoubleGioihan(player.nPoint.hp);
@@ -612,9 +612,11 @@ public class PlayerDAO {
                 dataArray.clear();
 
                 //data nhiệm vụ
-                dataArray.add(player.playerTask.taskMain.id);
-                dataArray.add(player.playerTask.taskMain.index);
-                dataArray.add(player.playerTask.taskMain.subTasks.get(player.playerTask.taskMain.index).count);
+                com.girlkun.models.task.TaskMain currentTask = player.playerTask.taskMain;
+                int taskIndex = currentTask.index;
+                dataArray.add(currentTask.id);
+                dataArray.add(taskIndex);
+                dataArray.add(currentTask.subTasks.get(taskIndex).count);
                 String task = dataArray.toJSONString();
                 dataArray.clear();
 

@@ -42,7 +42,6 @@ import com.girlkun.models.map.Map;
 import com.girlkun.models.map.Zone;
 import com.girlkun.models.map.blackball.BlackBallWar;
 import com.girlkun.models.map.MapMaBu.MapMaBu;
-import com.girlkun.models.map.doanhtrai.DoanhTrai;
 import com.girlkun.models.map.doanhtrai.DoanhTraiService;
 import com.girlkun.models.map.gas.Gas;
 import com.girlkun.models.map.gas.GasService;
@@ -3653,70 +3652,7 @@ public static Npc Potage(int mapId, int status, int cx, int cy, int tempId, int 
     }
 
     public static Npc docNhan(int mapId, int status, int cx, int cy, int tempId, int avartar) {
-        return new Npc(mapId, status, cx, cy, tempId, avartar) {
-            @Override
-            public void openBaseMenu(Player player) {
-                if (canOpenNpc(player)) {
-                    if (player.clan == null) {
-                        this.createOtherMenu(player, ConstNpc.IGNORE_MENU,
-                                "Chỉ tiếp các bang hội, miễn tiếp khách vãng lai", "Đóng");
-                        return;
-                    }
-                    if (player.clan.doanhTrai_haveGone) {
-                        createOtherMenu(player, ConstNpc.IGNORE_MENU,
-                                "Ta đã thả ngọc rồng ở tất cả các map,mau đi nhặt đi. Hẹn ngươi quay lại vào ngày mai", "OK");
-                        return;
-                    }
-
-                    boolean flag = true;
-                    for (Mob mob : player.zone.mobs) {
-                        if (!mob.isDie()) {
-                            flag = false;
-                        }
-                    }
-                    for (Player boss : player.zone.getBosses()) {
-                        if (!boss.isDie()) {
-                            flag = false;
-                        }
-                    }
-
-//                    if (flag) {
-//                        player.clan.doanhTrai_haveGone = true;
-//                        player.clan.doanhTrai.setLastTimeOpen(System.currentTimeMillis() + 290_000);
-//                        player.clan.doanhTrai.DropNgocRong();
-//                        for (Player pl : player.clan.membersInGame) {
-//                            ItemTimeService.gI().sendTextTime(pl, (byte) 0, "Doanh trại độc nhãn sắp kết thúc : ", 300);
-//                        }
-//                        player.clan.doanhTrai.timePickDragonBall = true;
-//                        createOtherMenu(player, ConstNpc.IGNORE_MENU,
-//                                "Ta đã thả ngọc rồng ở tất cả các map,mau đi nhặt đi. Hẹn ngươi quay lại vào ngày mai", "OK");
-//                    } else {
-//                        createOtherMenu(player, ConstNpc.IGNORE_MENU,
-//                                "Hãy tiêu diệt hết quái và boss trong map", "OK");
-//                    }
-                }
-            }
-
-            @Override
-            public void confirmMenu(Player player, int select) {
-                if (canOpenNpc(player)) {
-                    switch (player.iDMark.getIndexMenu()) {
-                        case ConstNpc.MENU_JOIN_DOANH_TRAI:
-                            if (select == 0) {
-                                DoanhTraiService.gI().joinDoanhTrai(player);
-                            } else if (select == 2) {
-                                NpcService.gI().createTutorial(player, this.avartar, ConstNpc.HUONG_DAN_DOANH_TRAI);
-                            }
-                            break;
-                        case ConstNpc.IGNORE_MENU:
-                            if (select == 1) {
-                                NpcService.gI().createTutorial(player, this.avartar, ConstNpc.HUONG_DAN_DOANH_TRAI);
-                            }
-                            break;
-                    }
-                }
-            }
-        };
+        return linhCanh(mapId, status, cx, cy, tempId, avartar);
     }
 
     public static Npc linhCanh(int mapId, int status, int cx, int cy, int tempId, int avartar) {
@@ -3724,88 +3660,15 @@ public static Npc Potage(int mapId, int status, int cx, int cy, int tempId, int 
             @Override
             public void openBaseMenu(Player player) {
                 if (canOpenNpc(player)) {
-                    if (player.clan == null) {
-                        this.createOtherMenu(player, ConstNpc.IGNORE_MENU,
-                                "Chỉ tiếp các bang hội, miễn tiếp khách vãng lai", "Đóng");
-                        return;
-                    }
-                    if (player.clan.getMembers().size() < DoanhTrai.N_PLAYER_CLAN) {
-                        this.createOtherMenu(player, ConstNpc.IGNORE_MENU,
-                                "Bang hội phải có ít nhất 5 thành viên mới có thể mở", "Đóng");
-                        return;
-                    }
-                    if (player.clan.doanhTrai != null && player.clanMember.getNumDateFromJoinTimeToToday() >= 2 && !player.clan.doanhTrai_haveGone) {
-                        createOtherMenu(player, ConstNpc.MENU_JOIN_DOANH_TRAI,
-                                "Bang hội của ngươi đang đánh trại độc nhãn\n"
-                                + "Thời gian còn lại là "
-                                + TimeUtil.getMinLeft(player.clan.doanhTrai.getLastTimeOpen(), DoanhTrai.TIME_DOANH_TRAI / 1000)
-                                + " Phút" + ". Ngươi có muốn tham gia không?",
-                                "Tham gia", "Không", "Hướng\ndẫn\nthêm");
-                        return;
-                    }
-                    int nPlSameClan = 0;
-                    for (Player pl : player.zone.getPlayers()) {
-                        if (!pl.equals(player) && pl.clan != null
-                                && pl.clan.equals(player.clan) && pl.location.x >= 1285
-                                && pl.location.x <= 1645) {
-                            nPlSameClan++;
-                        }
-                    }
-                    if (nPlSameClan < DoanhTrai.N_PLAYER_MAP) {
-                        createOtherMenu(player, ConstNpc.IGNORE_MENU,
-                                "Ngươi phải có ít nhất " + DoanhTrai.N_PLAYER_MAP + " đồng đội cùng bang đứng gần mới có thể\nvào\n"
-                                + "tuy nhiên ta khuyên ngươi nên đi cùng với 3-4 người để khỏi chết.\n"
-                                + "Hahaha.", "OK", "Hướng\ndẫn\nthêm");
-                        return;
-                    }
-                    if (player.clanMember.getNumDateFromJoinTimeToToday() < 2 || (player.clan.doanhTrai != null && player.clanMember.getNumDateFromJoinTimeToToday() < 2)) {
-                        createOtherMenu(player, ConstNpc.IGNORE_MENU,
-                                "Doanh trại chỉ cho phép những người ở trong bang trên 2 ngày. Hẹn ngươi quay lại vào lúc khác",
-                                "OK", "Hướng\ndẫn\nthêm");
-                        return;
-                    }
-
-                    if (!player.clan.doanhTrai_haveGone) {
-                        player.clan.doanhTrai_haveGone = (new java.sql.Date(player.clan.doanhTrai_lastTimeOpen)).getDay() == (new java.sql.Date(System.currentTimeMillis())).getDay();
-                    }
-                    if (player.clan.doanhTrai_haveGone) {
-                        createOtherMenu(player, ConstNpc.IGNORE_MENU,
-                                "Bang hội của ngươi đã đi trại lúc " + TimeUtil.formatTime(player.clan.doanhTrai_lastTimeOpen, "HH:mm:ss") + " hôm nay. Người mở\n"
-                                + "(" + player.clan.doanhTrai_playerOpen + "). Hẹn ngươi quay lại vào ngày mai", "OK", "Hướng\ndẫn\nthêm");
-                        return;
-                    }
                     createOtherMenu(player, ConstNpc.MENU_JOIN_DOANH_TRAI,
-                            "Hôm nay bang hội của ngươi chưa vào trại lần nào. Ngươi có muốn vào\n"
-                            + "không?\nĐể vào, ta khuyên ngươi nên có 3-4 người cùng bang đi cùng",
-                            "Vào\n(miễn phí)", "Không", "Hướng\ndẫn\nthêm");
+                            "Ngươi có muốn vào Doanh trại độc nhãn?", "Vào", "Đóng");
                 }
             }
 
             @Override
             public void confirmMenu(Player player, int select) {
-                if (canOpenNpc(player)) {
-                    switch (player.iDMark.getIndexMenu()) {
-                        case ConstNpc.MENU_JOIN_DOANH_TRAI:
-                            if (select == 0) {
-                                if (player.clan.doanhTrai != null && TimeUtil.getMinLeft(player.clan.doanhTrai.getLastTimeOpen(), DoanhTrai.TIME_DOANH_TRAI / 1000) == 0) {
-                                    Service.getInstance().sendThongBao(player, "Hết 30p gòi, đợi mai đê !!!!");
-                                } else if (player.clan.doanhTrai == null) {
-                                    DoanhTraiService.gI().joinDoanhTrai(player);
-                                } else if (player.clan.doanhTrai != null && TimeUtil.getMinLeft(player.clan.doanhTrai.getLastTimeOpen(), DoanhTrai.TIME_DOANH_TRAI / 1000) > 0) {
-                                    ChangeMapService.gI().changeMapInYard(player, 53, -1, 60);
-                                    ItemTimeService.gI().sendTextDoanhTrai(player);
-
-                                }
-                            } else if (select == 2) {
-                                NpcService.gI().createTutorial(player, this.avartar, ConstNpc.HUONG_DAN_DOANH_TRAI);
-                            }
-                            break;
-                        case ConstNpc.IGNORE_MENU:
-                            if (select == 1) {
-                                NpcService.gI().createTutorial(player, this.avartar, ConstNpc.HUONG_DAN_DOANH_TRAI);
-                            }
-                            break;
-                    }
+                if (canOpenNpc(player) && player.iDMark.getIndexMenu() == ConstNpc.MENU_JOIN_DOANH_TRAI && select == 0) {
+                    DoanhTraiService.gI().joinDoanhTrai(player);
                 }
             }
         };

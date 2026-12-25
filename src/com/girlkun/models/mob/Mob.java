@@ -12,6 +12,7 @@ import com.girlkun.models.map.Zone;
 import com.girlkun.models.player.Location;
 import com.girlkun.models.player.Pet;
 import com.girlkun.models.player.Player;
+import com.girlkun.models.player.QuestBot;
 import com.girlkun.models.player.Thu_TrieuHoi;
 import com.girlkun.models.reward.ItemMobReward;
 import com.girlkun.models.reward.MobReward;
@@ -30,6 +31,8 @@ import java.util.Calendar;
 import java.util.Random;
 
 public class Mob {
+    private static final long PLAYER_EXP_MULTIPLIER = 50;
+    private static final int GOLD_DROP_MULTIPLIER = 100;
 
     public int id;
     public Zone zone;
@@ -137,6 +140,10 @@ public class Mob {
 
                 }
             }
+            boolean critical = plAtt != null && plAtt.nPoint.isCrit;
+            if (plAtt instanceof Pet && ((Pet) plAtt).master instanceof QuestBot) {
+                plAtt = ((Pet) plAtt).master;
+            }
             this.point.hp -= damage;
             if (this.isDie()) {
                 this.lvMob = 0;
@@ -161,10 +168,14 @@ public class Mob {
                     plAtt.achievement.plusCount(7);
                 }
             } else {
-                this.sendMobStillAliveAffterAttacked(damage, plAtt != null ? plAtt.nPoint.isCrit : false);
+                this.sendMobStillAliveAffterAttacked(damage, critical);
             }
-            if (plAtt != null) {
-                Service.getInstance().addSMTN(plAtt, (byte) 2, getTiemNangForPlayer(plAtt, damage), true);
+            if (plAtt != null && !(plAtt instanceof QuestBot)) {
+                long reward = getTiemNangForPlayer(plAtt, damage);
+                if (plAtt.isPl() || plAtt instanceof Pet) {
+                    reward = Math.min(reward, Long.MAX_VALUE / PLAYER_EXP_MULTIPLIER) * PLAYER_EXP_MULTIPLIER;
+                }
+                Service.getInstance().addSMTN(plAtt, (byte) 2, reward, true);
             }
         }
     }
@@ -391,6 +402,13 @@ public class Mob {
             double dame = player.injured(null, dameMob, false, true);
             this.sendMobAttackMe(player, dame);
             this.sendMobAttackPlayer(player);
+        }
+    }
+
+    public void retaliateAgainstBot(QuestBot bot) {
+        if (!isDie() && tempId != ConstMob.MOC_NHAN && !effectSkill.isHaveEffectSkill()
+                && bot.zone == zone && Util.getDistance(bot, this) <= 100) {
+            mobAttackPlayer(bot);
         }
     }
 
@@ -621,10 +639,9 @@ public class Mob {
             list.add(new ItemMap(zone, Manager.itemIds_NR[nroquai], 1, this.location.x, this.location.y, player.id));
         }
         tileVang = player.nPoint.tlGold / 100;
-        if (Util.isTrue(5, 100)) {
-            int vang = (Util.nextInt(30000, 50000) + Util.nextInt(30000, 50000) * tileVang);
-            list.add(new ItemMap(zone, 190, vang, this.location.x, this.location.y, player.id));
-        }
+        long baseGold = Util.nextInt(30000, 50000) + (long) Util.nextInt(30000, 50000) * tileVang;
+        int vang = (int) Math.min(Integer.MAX_VALUE, baseGold * GOLD_DROP_MULTIPLIER);
+        list.add(new ItemMap(zone, 190, vang, this.location.x, this.location.y, player.id));
 //        if (Util.isTrue(3, 100) && (this.zone.map.mapId == 1 || this.zone.map.mapId == 2
 //                || this.zone.map.mapId == 15 || this.zone.map.mapId == 16
 //                || this.zone.map.mapId == 8 || this.zone.map.mapId == 9)) {

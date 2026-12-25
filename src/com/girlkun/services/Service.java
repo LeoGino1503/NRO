@@ -23,6 +23,7 @@ import com.girlkun.jdbc.daos.GodGK;
 import com.girlkun.models.matches.TOP;
 import com.girlkun.models.player.NewPet;
 import com.girlkun.models.player.Player;
+import com.girlkun.models.player.QuestBot;
 import com.girlkun.models.shop.ItemShop;
 import com.girlkun.models.shop.Shop;
 import com.girlkun.server.io.MySession;
@@ -2422,6 +2423,12 @@ public class Service {
         try {
             msg = new Message(-79);
             Player pl = player.zone.getPlayerInMap(playerId);
+            if (pl == null) {
+                QuestBot bot = QuestBot.findById(playerId);
+                if (bot != null && bot.zone == player.zone) {
+                    pl = bot;
+                }
+            }
             if (pl != null) {
                 msg.writer().writeInt(playerId);
                 msg.writer().writeLong(pl.nPoint.power);

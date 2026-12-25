@@ -16,11 +16,14 @@ import com.girlkun.models.clan.ClanMember;
 import com.girlkun.models.intrinsic.Intrinsic;
 import com.girlkun.models.item.Item;
 import com.girlkun.models.map.WayPoint;
+import com.girlkun.models.map.Zone;
 import com.girlkun.models.matches.TOP;
 import com.girlkun.models.matches.pvp.DaiHoiVoThuat;
 import com.girlkun.models.npc.Npc;
 import com.girlkun.models.npc.NpcFactory;
 import com.girlkun.models.player.Player;
+import com.girlkun.models.player.QuestBot;
+import com.girlkun.jdbc.daos.QuestBotDAO;
 import com.girlkun.models.player.Referee;
 import com.girlkun.models.player.Referee1;
 import com.girlkun.models.player.TestDame;
@@ -198,6 +201,7 @@ public class Manager {
             System.exit(0);
         }
         this.loadDatabase();
+        QuestBotDAO.gI().load();
         NpcFactory.createNpcConMeo();
         NpcFactory.createNpcRongThieng();
         NpcFactory.createNpcRongXuong();
@@ -255,6 +259,17 @@ public class Manager {
             MAPS.add(map);
             map.initMob(mapTemp.mobTemp, mapTemp.mobLevel, mapTemp.mobHp, mapTemp.mobX, mapTemp.mobY);
             map.initNpc(mapTemp.npcId, mapTemp.npcX, mapTemp.npcY);
+        }
+        for (com.girlkun.models.map.Map map : MAPS) {
+            if (QuestBot.isPublicMap(map)) {
+                Zone zone = map.zones.get(0);
+                QuestBot bot = new QuestBot(zone);
+                bot.zone.addQuestBot(bot);
+                zone.spawnStarterCompanions();
+            }
+        }
+        QuestBotDAO.gI().startSaving();
+        for (com.girlkun.models.map.Map map : MAPS) {
             new Thread(map, "Update map " + map.mapName).start();
         }
         Referee r = new Referee();

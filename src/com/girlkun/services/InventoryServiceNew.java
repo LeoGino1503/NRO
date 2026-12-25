@@ -1,5 +1,6 @@
 package com.girlkun.services;
 
+import com.girlkun.models.Template.ItemTemplate;
 import com.girlkun.models.item.Item;
 import com.girlkun.models.item.Item.ItemOption;
 import com.girlkun.models.map.ItemMap;
@@ -310,6 +311,15 @@ public class InventoryServiceNew {
         return item;
     }
 
+    public long getEquipmentPower(ItemTemplate template, List<Item.ItemOption> options) {
+        for (Item.ItemOption option : options) {
+            if (option.optionTemplate.id == 21) {
+                return option.param * 1000000000L;
+            }
+        }
+        return template.strRequire;
+    }
+
     private Item putItemBody(Player player, Item item) {
         Item sItem = item;
         if (!item.isNotNullItem()) {
@@ -339,13 +349,7 @@ public class InventoryServiceNew {
             Service.getInstance().sendThongBaoOK(player.isPet ? ((Pet) player).master : player, "Trang bị không phù hợp!");
             return sItem;
         }
-        long powerRequire = item.template.strRequire;
-        for (Item.ItemOption io : item.itemOptions) {
-            if (io.optionTemplate.id == 21) {
-                powerRequire = io.param * 1000000000L;
-                break;
-            }
-        }
+        long powerRequire = getEquipmentPower(item.template, item.itemOptions);
         if (player.nPoint.power < powerRequire) {
             Service.getInstance().sendThongBaoOK(player.isPet ? ((Pet) player).master : player, "Sức mạnh không đủ yêu cầu!");
             return sItem;

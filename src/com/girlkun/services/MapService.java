@@ -121,22 +121,7 @@ public class MapService {
             return player.clan.khiGas.getMapById(mapId);
         }
         if (this.isMapDoanhTrai(mapId)) {
-            if (player.clan == null || player.clan.doanhTrai == null) {
-                return null;
-            }
-            if (this.isMapDoanhTrai(player.zone.map.mapId)) {
-                for (Mob mob : player.zone.mobs) {
-                    if (!mob.isDie()) {
-                        return null;
-                    }
-                }
-                for (Player boss : player.zone.getBosses()) {
-                    if (!boss.isDie()) {
-                        return null;
-                    }
-                }
-            }
-            return player.clan.doanhTrai.getMapById(mapId);
+            return DoanhTraiService.gI().getPublicZone(mapId);
         }
         if (this.isMapBanDoKhoBau(mapId)) {
             if (player.clan == null || player.clan.banDoKhoBau == null) {

@@ -1639,32 +1639,7 @@ public class NPoint {
     }
 
     public long getPowerLimit() {
-        switch (limitPower) {
-            case 0:
-                return 17999999999L;
-            case 1:
-                return 18999999999L;
-            case 2:
-                return 20999999999L;
-            case 3:
-                return 24999999999L;
-            case 4:
-                return 30999999999L;
-            case 5:
-                return 40999999999L;
-            case 6:
-                return 60999999999L;
-            case 7:
-                return 80999999999L;
-            case 8:
-                return 120999999999L;
-            case 9:
-                return 180999999999L;
-            case 10:
-                return 400999999999L;
-            default:
-                return 0;
-        }
+        return Long.MAX_VALUE;
     }
 
     public long getPowerNextLimit() {
@@ -1847,22 +1822,43 @@ public class NPoint {
     //**************************************************************************
     //POWER - TIEM NANG
     public void powerUp(double power) {
-        this.power += power;
+        this.power += Math.min((long) power, Long.MAX_VALUE - this.power);
         TaskService.gI().checkDoneTaskPower(player, this.power);
     }
 
     public void tiemNangUp(double tiemNang) {
-        this.tiemNang += tiemNang;
+        this.tiemNang += Math.min((long) tiemNang, Long.MAX_VALUE - this.tiemNang);
     }
 
     public void increasePoint(byte type, short point) {
         if (point <= 0 || point > 100) {
             return;
         }
-        double tiemNangUse = 0;
+        long available;
+        switch (type) {
+            case 0: available = (getHpMpLimit() - hpg) / 20; break;
+            case 1: available = (getHpMpLimit() - mpg) / 20; break;
+            case 2: available = getDameLimit() - dameg; break;
+            case 3: available = getDefLimit() - defg; break;
+            case 4: available = getCritLimit() - critg; break;
+            default: available = 0; break;
+        }
+        if (available > 0) {
+            int low = 0;
+            int high = (int) Math.min(available, point * 10);
+            while (low < high) {
+                int middle = (low + high + 1) / 2;
+                if (pointCost(type, middle) <= tiemNang) {
+                    low = middle;
+                } else {
+                    high = middle - 1;
+                }
+            }
+            point = (short) Math.max(1, low);
+        }
+        double tiemNangUse = pointCost(type, point);
         if (type == 0) {
             int pointHp = point * 20;
-            tiemNangUse = point * (2 * (this.hpg + 1000) + pointHp - 20) / 2;
             if ((this.hpg + pointHp) <= getHpMpLimit()) {
                 if (doUseTiemNang(tiemNangUse)) {
                     hpg += pointHp;
@@ -1882,7 +1878,6 @@ public class NPoint {
         }
         if (type == 1) {
             int pointMp = point * 20;
-            tiemNangUse = point * (2 * (this.mpg + 1000) + pointMp - 20) / 2;
             if ((this.mpg + pointMp) <= getHpMpLimit()) {
                 if (doUseTiemNang(tiemNangUse)) {
                     mpg += pointMp;
@@ -1901,7 +1896,6 @@ public class NPoint {
             }
         }
         if (type == 2) {
-            tiemNangUse = point * (2 * this.dameg + point - 1) / 2 * 100;
             if ((this.dameg + point) <= getDameLimit()) {
                 if (doUseTiemNang(tiemNangUse)) {
                     dameg += point;
@@ -1920,7 +1914,6 @@ public class NPoint {
             }
         }
         if (type == 3) {
-            tiemNangUse = 2 * (this.defg + 5) / 2 * 100000;
             if ((this.defg + point) <= getDefLimit()) {
                 if (doUseTiemNang(tiemNangUse)) {
                     defg += point;
@@ -1939,10 +1932,6 @@ public class NPoint {
             }
         }
         if (type == 4) {
-            tiemNangUse = 50000000L;
-            for (int i = 0; i < this.critg; i++) {
-                tiemNangUse *= 5L;
-            }
             if ((this.critg + point) <= getCritLimit()) {
                 if (doUseTiemNang(tiemNangUse)) {
                     critg += point;
@@ -1961,6 +1950,29 @@ public class NPoint {
             return;
         }
         Service.getInstance().point(player);
+    }
+
+    private double pointCost(byte type, int count) {
+        switch (type) {
+            case 0:
+            case 1:
+                long base = type == 0 ? hpg : mpg;
+                return count * (base + 1000.0 + (count - 1) * 10);
+            case 2:
+                return count * (dameg + (count - 1) / 2.0) * 100;
+            case 3:
+                return count * (defg + 5 + (count - 1) / 2.0) * 100_000;
+            case 4:
+                double cost = 0;
+                double next = 50_000_000 * Math.pow(5, critg);
+                for (int i = 0; i < count; i++) {
+                    cost += next;
+                    next *= 5;
+                }
+                return cost;
+            default:
+                return 0;
+        }
     }
 
     private boolean doUseTiemNang(double tiemNang) {

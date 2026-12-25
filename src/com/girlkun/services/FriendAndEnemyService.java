@@ -1,9 +1,11 @@
 package com.girlkun.services;
 
 import com.girlkun.consts.ConstNpc;
+import com.girlkun.consts.ConstTask;
 import com.girlkun.models.player.Enemy;
 import com.girlkun.models.player.Friend;
 import com.girlkun.models.player.Player;
+import com.girlkun.models.player.QuestBot;
 import com.girlkun.models.matches.PVPService;
 import com.girlkun.network.io.Message;
 import com.girlkun.server.Client;
@@ -36,6 +38,7 @@ public class FriendAndEnemyService {
             byte action = msg.reader().readByte();
             switch (action) {
                 case OPEN_LIST:
+                    updateFriendQuest(player);
                     openListFriend(player);
                     break;
                 case MAKE_FRIEND:
@@ -87,8 +90,14 @@ public class FriendAndEnemyService {
 
     private void reloadFriend(Player player) {
         for (Friend f : player.friends) {
-            Player pl = null;
-            if ((pl = Client.gI().getPlayerByUser(f.id)) != null || (pl = Client.gI().getPlayer(f.name)) != null) {
+            Player pl = QuestBot.findById(f.id);
+            if (pl == null) {
+                pl = Client.gI().getPlayerByUser(f.id);
+            }
+            if (pl == null) {
+                pl = Client.gI().getPlayer(f.name);
+            }
+            if (pl != null) {
                 try {
                     f.power = pl.nPoint.power;
                     f.head = pl.getHead();
@@ -138,7 +147,7 @@ public class FriendAndEnemyService {
                 msg.writer().writeShort(f.leg);
                 msg.writer().writeByte(f.bag);
                 msg.writer().writeUTF(f.name);
-                msg.writer().writeBoolean(Client.gI().getPlayer((int) f.id) != null);
+                msg.writer().writeBoolean(QuestBot.findById(f.id) != null || Client.gI().getPlayer(f.id) != null);
                 msg.writer().writeUTF(Util.numberToMoney(f.power));
             }
             player.sendMessage(msg);
@@ -173,17 +182,42 @@ public class FriendAndEnemyService {
         }
     }
 
+    private Player findFriendTarget(int playerId) {
+        QuestBot bot = QuestBot.findById(playerId);
+        return bot != null ? bot : Client.gI().getPlayer(playerId);
+    }
+
+    private void updateFriendQuest(Player player) {
+        TaskService tasks = TaskService.gI();
+        int step = tasks.getIdTask(player);
+        while (step >= ConstTask.TASK_11_0 && step <= ConstTask.TASK_11_2) {
+            boolean advanced = false;
+            for (Friend friend : player.friends) {
+                Player target = findFriendTarget(friend.id);
+                if (target != null && tasks.checkDoneTask11Friend(player, target)) {
+                    advanced = true;
+                    break;
+                }
+            }
+            if (!advanced) {
+                return;
+            }
+            step = tasks.getIdTask(player);
+        }
+    }
+
     private void makeFriend(Player player, int playerId) {
         boolean madeFriend = false;
         for (Friend friend : player.friends) {
             if (friend.id == playerId) {
+                updateFriendQuest(player);
                 Service.getInstance().sendThongBao(player, "Đã có trong danh sách bạn bè");
                 madeFriend = true;
                 break;
             }
         }
         if (!madeFriend) {
-            Player pl = Client.gI().getPlayer(playerId);
+            Player pl = findFriendTarget(playerId);
             if (pl != null) {
                 String npcSay;
                 if (player.friends.size() >= 5) {
@@ -244,7 +278,13 @@ public class FriendAndEnemyService {
     }
 
     public void acceptMakeFriend(Player player, int playerId) {
-        Player pl = Client.gI().getPlayer(playerId);
+        for (Friend friend : player.friends) {
+            if (friend.id == playerId) {
+                updateFriendQuest(player);
+                return;
+            }
+        }
+        Player pl = findFriendTarget(playerId);
         if (pl != null) {
             Friend friend = new Friend();
             friend.id = (int) pl.id;
@@ -256,8 +296,11 @@ public class FriendAndEnemyService {
             friend.bag = (byte) pl.getFlagBag();
             player.friends.add(friend);
             Service.getInstance().sendThongBao(player, "Kết bạn thành công");
-            Service.getInstance().chatPrivate(player, pl, player.name + " vừa mới kết bạn với " + pl.name);
+            if (!(pl instanceof QuestBot)) {
+                Service.getInstance().chatPrivate(player, pl, player.name + " vừa mới kết bạn với " + pl.name);
+            }
             TaskService.gI().checkDoneTaskMakeFriend(player, pl);
+            updateFriendQuest(player);
         } else {
             Service.getInstance().sendThongBao(player, "Không tìm thấy hoặc đang Offline, vui lòng thử lại sau");
         }

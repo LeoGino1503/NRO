@@ -28,7 +28,6 @@ import com.girlkun.models.map.TrapMap;
 import com.girlkun.models.map.Zone;
 import com.girlkun.models.map.bdkb.BanDoKhoBauService;
 import com.girlkun.models.map.blackball.BlackBallWar;
-import com.girlkun.models.map.doanhtrai.DoanhTraiService;
 import com.girlkun.models.map.gas.GasService;
 import com.girlkun.models.matches.IPVP;
 import com.girlkun.models.matches.TYPE_LOSE_PVP;
@@ -345,7 +344,6 @@ public class Player {
                     }
                     GasService.gI().update(this);
                     BanDoKhoBauService.gI().update(this);
-                    DoanhTraiService.gI().update(this);
                     BlackBallWar.gI().update(this);
                     MapMaBu.gI().update(this);
                     TimeReset.gI().update(this); //time reset ngày
